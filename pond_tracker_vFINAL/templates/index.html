@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pond Explorer 🐸</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --sky: #e0f7fa;
+  --pond: #0097a7;
+  --pond-dark: #006064;
+  --pond-light: #b2ebf2;
+  --green: #43a047;
+  --green-light: #c8e6c9;
+  --green-dark: #2e7d32;
+  --yellow: #fdd835;
+  --orange: #fb8c00;
+  --white: #ffffff;
+  --text: #1a3a2a;
+  --muted: #4a7c5a;
+  --card-bg: #ffffff;
+  --surface: #f0fdf4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--sky);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* Wavy header */
+header {
+  background: linear-gradient(135deg, var(--pond-dark) 0%, var(--pond) 60%, #00bcd4 100%);
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.header-inner {
+  padding: 20px 32px 48px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.header-wave {
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.header-wave svg { display: block; width: 100%; height: 40px; }
+
+.logo-area { display: flex; align-items: center; gap: 12px; }
+.logo-emoji { font-size: 40px; animation: bob 2s ease-in-out infinite; }
+@keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+.site-title { color: white; font-size: 26px; font-weight: 900; line-height: 1.1; }
+.site-title span { color: var(--yellow); display: block; font-size: 15px; font-weight: 700; letter-spacing: 1px; }
+
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+
+.guide-btn {
+  background: var(--yellow);
+  color: var(--pond-dark);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 10px 18px;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.2s;
+  box-shadow: 0 3px 0 #f9a825;
+}
+.guide-btn:hover { transform: translateY(-2px); }
+
+.model-pill {
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 50px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef5350; animation: pulse 2s infinite; }
+.status-dot.online { background: #69f0ae; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+main { max-width: 1100px; margin: 0 auto; padding: 24px 24px 40px; }
+
+/* Stats row */
+.stats-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.stat-chip {
+  flex: 1;
+  min-width: 100px;
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 14px 16px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,150,136,0.12);
+  border: 2px solid var(--pond-light);
+  transition: transform 0.2s;
+}
+.stat-chip:hover { transform: translateY(-2px); }
+.stat-chip .emoji { font-size: 26px; display: block; margin-bottom: 4px; }
+.stat-chip .val { font-size: 28px; font-weight: 900; color: var(--pond-dark); display: block; }
+.stat-chip .lbl { font-size: 13px; font-weight: 700; color: var(--muted); margin-top: 2px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tab-btn {
+  padding: 12px 24px;
+  background: white;
+  border: 2px solid var(--pond-light);
+  border-radius: 50px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tab-btn:hover { border-color: var(--pond); color: var(--pond); }
+.tab-btn.active { background: var(--pond); border-color: var(--pond); color: white; box-shadow: 0 3px 0 var(--pond-dark); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: grid; grid-template-columns: 1fr 300px; gap: 20px; }
+
+/* Video area */
+.video-area {
+  background: var(--pond-dark);
+  border-radius: 20px;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 4px 20px rgba(0,96,100,0.3);
+}
+
+.video-area img { width: 100%; height: 100%; object-fit: contain; }
+
+.video-placeholder {
+  text-align: center;
+  color: var(--pond-light);
+  padding: 20px;
+}
+.video-placeholder .icon { font-size: 56px; margin-bottom: 12px; display: block; }
+.video-placeholder p { font-size: 15px; font-weight: 700; }
+.video-placeholder .hint { font-size: 12px; opacity: 0.7; margin-top: 6px; }
+
+.video-overlay {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(0,96,100,0.85);
+  border: 2px solid #69f0ae;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #69f0ae;
+}
+
+.processing-spinner {
+  display: none;
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  width: 28px; height: 28px;
+  border: 3px solid rgba(255,255,255,0.2);
+  border-top-color: #69f0ae;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Controls panel */
+.controls { display: flex; flex-direction: column; gap: 14px; }
+
+.card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,150,136,0.1);
+  border: 2px solid var(--pond-light);
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--pond);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Upload zone */
+.upload-zone {
+  border: 2px dashed var(--pond-light);
+  border-radius: 12px;
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  background: var(--surface);
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--pond);
+  background: var(--pond-light);
+}
+.upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.upload-zone .upload-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+.upload-zone p { font-size: 15px; font-weight: 700; color: var(--muted); }
+.upload-zone strong { color: var(--pond); }
+
+/* Buttons */
+.btn {
+  width: 100%;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 50px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-primary { background: var(--green); color: white; box-shadow: 0 3px 0 var(--green-dark); }
+.btn-primary:hover { transform: translateY(-2px); background: #4caf50; }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.btn-danger { background: white; color: #e53935; border: 2px solid #ffcdd2; box-shadow: 0 3px 0 #ffcdd2; }
+.btn-danger:hover { background: #fff5f5; }
+
+/* Progress */
+.progress-wrap { background: var(--pond-light); border-radius: 10px; height: 8px; overflow: hidden; margin-top: 8px; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--pond), var(--green)); transition: width 0.3s; width: 0%; border-radius: 10px; }
+#progress-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+
+/* Species items */
+.species-list { display: flex; flex-direction: column; gap: 6px; }
+
+.species-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--surface);
+  border-radius: 12px;
+  border-left: 4px solid var(--green);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.species-item:hover { background: var(--green-light); transform: translateX(3px); }
+.species-item.snail { border-left-color: var(--pond); }
+.species-item.snail:hover { background: var(--pond-light); }
+.species-item.part { border-left-color: var(--orange); }
+.species-item.part:hover { background: #fff3e0; }
+
+.species-name { font-size: 15px; font-weight: 800; color: var(--text); }
+.species-count {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--green-dark);
+  background: var(--green-light);
+  padding: 2px 10px;
+  border-radius: 20px;
+  min-width: 36px;
+  text-align: center;
+}
+.species-item.snail .species-count { color: var(--pond-dark); background: var(--pond-light); }
+.species-item.part .species-count { color: #e65100; background: #fff3e0; }
+
+/* Log */
+.log {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 10px;
+  font-family: monospace;
+  font-size: 13px;
+  color: var(--muted);
+  height: 72px;
+  overflow-y: auto;
+  line-height: 1.6;
+  border: 1px solid var(--pond-light);
+}
+.log .entry { color: var(--green-dark); font-weight: 700; }
+.log .warn { color: var(--orange); font-weight: 700; }
+
+.no-detections {
+  text-align: center;
+  padding: 16px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+canvas { display: none; }
+
+/* Fun decorative bubbles */
+.bubbles { position: fixed; bottom: 0; left: 0; width: 100%; pointer-events: none; z-index: 0; overflow: hidden; height: 100vh; }
+.bubble {
+  position: absolute;
+  bottom: -60px;
+  background: rgba(0,150,136,0.08);
+  border-radius: 50%;
+  animation: rise linear infinite;
+}
+@keyframes rise { to { transform: translateY(-110vh); opacity: 0; } }
+</style>
+</head>
+<body>
+
+<div class="bubbles" id="bubbles"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-area">
+      <span class="logo-emoji">🐸</span>
+      <div class="site-title">
+        Pond Explorer
+        <span>🔬 SPOT POND CREATURES!</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="model-pill">
+        <div class="status-dot" id="model-dot"></div>
+        <span id="model-status-text">checking...</span>
+      </div>
+      <a href="/guide" class="guide-btn">📖 Creature Guide</a>
+    </div>
+  </div>
+  <div class="header-wave">
+    <svg viewBox="0 0 1200 40" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,20 C200,40 400,0 600,20 C800,40 1000,0 1200,20 L1200,40 L0,40 Z" fill="#e0f7fa"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <div class="stats-row">
+    <div class="stat-chip">
+      <span class="emoji">🔍</span>
+      <span class="val" id="total-detections">0</span>
+      <span class="lbl">Found So Far</span>
+    </div>
+    <div class="stat-chip" id="top1-chip" style="display:none;">
+      <span class="emoji">🥇</span>
+      <span class="val" id="top1-val">0</span>
+      <span class="lbl" id="top1-lbl">—</span>
+    </div>
+    <div class="stat-chip" id="top2-chip" style="display:none;">
+      <span class="emoji">🥈</span>
+      <span class="val" id="top2-val">0</span>
+      <span class="lbl" id="top2-lbl">—</span>
+    </div>
+    <div class="stat-chip">
+      <span class="emoji">⚡</span>
+      <span class="val" id="fps-display">—</span>
+      <span class="lbl">Speed (FPS)</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('video')">🎬 Upload a Video</button>
+    <button class="tab-btn" onclick="switchTab('webcam')">📷 Use My Camera</button>
+    <button class="tab-btn" onclick="switchTab('photo')">🖼️ Upload a Photo</button>
+  </div>
+
+  <!-- VIDEO TAB -->
+  <div class="tab-panel active" id="tab-video">
+    <div class="video-area" id="video-display-area">
+      <div class="video-placeholder" id="video-placeholder">
+        <span class="icon">🎬</span>
+        <p>Upload a pond video to find creatures!</p>
+        <p class="hint">Supports MP4, AVI, MOV</p>
+      </div>
+      <img id="video-frame" style="display:none;" />
+      <div class="video-overlay" id="video-overlay" style="display:none;">🔴 LIVE</div>
+      <div class="processing-spinner" id="video-spinner"></div>
+    </div>
+
+    <div class="controls">
+      <div class="card">
+        <div class="card-title">📂 Pick Your Video</div>
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="video-file-input" accept="video/*" onchange="handleVideoUpload(event)" />
+          <span class="upload-icon">📹</span>
+          <p><strong>Tap to choose</strong> or drag here</p>
+        </div>
+        <div class="progress-wrap" style="margin-top:10px;">
+          <div class="progress-bar" id="video-progress"></div>
+        </div>
+        <p id="progress-label" style="margin-top:4px;">Ready to go!</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">▶ Controls</div>
+        <button class="btn btn-primary" id="start-video-btn" onclick="startVideoProcessing()" disabled>
+          🔍 Start Looking!
+        </button>
+        <div style="height:8px;"></div>
+        <button class="btn btn-danger" id="stop-video-btn" onclick="stopVideoProcessing()" disabled>
+          ⏹ Stop
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🐛 What I Found</div>
+        <div class="species-list" id="video-species-list">
+          <div class="no-detections">Nothing yet — upload a video!</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Activity Log</div>
+        <div class="log" id="video-log"><div>Ready to explore! 🌊</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEBCAM TAB -->
+  <div class="tab-panel" id="tab-webcam">
+    <div class="video-area" id="webcam-display-area">
+      <div class="video-placeholder" id="webcam-placeholder">
+        <span class="icon">📷</span>
+        <p>Turn on your camera to spot creatures!</p>
+        <p class="hint">Point it at your pond or screen</p>
+      </div>
+      <img id="webcam-frame" style="display:none;" />
+      <div class="video-overlay" id="webcam-overlay" style="display:none; background:rgba(198,40,40,0.85); border-color:#ef9a9a; color:white;">🔴 LIVE</div>
+      <div class="processing-spinner" id="webcam-spinner"></div>
+    </div>
+
+    <div class="controls">
+      <div class="card">
+        <div class="card-title">📷 Camera</div>
+        <button class="btn btn-primary" id="start-webcam-btn" onclick="startWebcam()">
+          📷 Turn On Camera
+        </button>
+        <div style="height:8px;"></div>
+        <button class="btn btn-danger" id="stop-webcam-btn" onclick="stopWebcam()" disabled>
+          ⏹ Turn Off
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👀 Creatures I See Now</div>
+        <div class="species-list" id="webcam-species-list">
+          <div class="no-detections">Start camera to see!</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏆 Best Finds This Session</div>
+        <div class="species-list" id="webcam-session-list">
+          <div class="no-detections">Nothing found yet!</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Activity Log</div>
+        <div class="log" id="webcam-log"><div>Ready to explore! 🌊</div></div>
+      </div>
+    </div>
+  </div>
+  <!-- PHOTO TAB -->
+  <div class="tab-panel" id="tab-photo">
+    <div class="video-area" id="photo-display-area">
+      <div class="video-placeholder" id="photo-placeholder">
+        <span class="icon">🖼️</span>
+        <p>Upload a photo to find creatures!</p>
+        <p class="hint">Supports JPG, PNG, WEBP</p>
+      </div>
+      <img id="photo-frame" style="display:none; width:100%; height:100%; object-fit:contain;" />
+      <div class="video-overlay" id="photo-overlay" style="display:none;">✅ DONE</div>
+      <div class="processing-spinner" id="photo-spinner"></div>
+    </div>
+
+    <div class="controls">
+      <div class="card">
+        <div class="card-title">🖼️ Pick Your Photo</div>
+        <div class="upload-zone" id="photo-upload-zone">
+          <input type="file" id="photo-file-input" accept="image/*" onchange="handlePhotoUpload(event)" />
+          <span class="upload-icon">📸</span>
+          <p><strong>Tap to choose</strong> or drag here</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🐛 What I Found</div>
+        <div class="species-list" id="photo-species-list">
+          <div class="no-detections">Nothing yet — upload a photo!</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Activity Log</div>
+        <div class="log" id="photo-log"><div>Ready to explore! 🌊</div></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<canvas id="webcam-canvas"></canvas>
+<video id="webcam-video" style="display:none;" autoplay playsinline muted></video>
+
+<script>
+const WS_BASE = `ws://${location.host}`;
+let videoWs = null, webcamWs = null, webcamStream = null, webcamInterval = null;
+let uploadedVideoPath = null, fpsTracker = { frames: 0, last: Date.now() };
+let sessionMaxCounts = {};
+
+// Bubbles animation
+(function() {
+  const container = document.getElementById('bubbles');
+  for (let i = 0; i < 8; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 20 + Math.random() * 40;
+    b.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*8}s;`;
+    container.appendChild(b);
+  }
+})();
+
+async function checkModel() {
+  try {
+    const res = await fetch('/model-status');
+    const data = await res.json();
+    const dot = document.getElementById('model-dot');
+    const txt = document.getElementById('model-status-text');
+    if (data.loaded) {
+      dot.classList.add('online');
+      txt.textContent = `AI Ready ✓`;
+    } else {
+      txt.textContent = 'Model missing';
+    }
+  } catch(e) {
+    document.getElementById('model-status-text').textContent = 'Offline';
+  }
+}
+checkModel();
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', (i===0&&tab==='video')||(i===1&&tab==='webcam')||(i===2&&tab==='photo'));
+  });
+  document.getElementById('tab-video').classList.toggle('active', tab==='video');
+  document.getElementById('tab-webcam').classList.toggle('active', tab==='webcam');
+  document.getElementById('tab-photo').classList.toggle('active', tab==='photo');
+}
+
+async function handlePhotoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  addLog('photo-log', `Uploading: ${file.name}...`);
+
+  // Show preview immediately
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    document.getElementById('photo-frame').src = ev.target.result;
+    document.getElementById('photo-frame').style.display = 'block';
+    document.getElementById('photo-placeholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+
+  // Upload and run detection
+  const formData = new FormData();
+  formData.append('file', file);
+  document.getElementById('photo-spinner').style.display = 'block';
+
+  try {
+    const res = await fetch('/detect-photo', { method: 'POST', body: formData });
+    const data = await res.json();
+    document.getElementById('photo-spinner').style.display = 'none';
+    document.getElementById('photo-overlay').style.display = 'block';
+
+    if (data.image) {
+      document.getElementById('photo-frame').src = `data:image/jpeg;base64,${data.image}`;
+    }
+    updateSpeciesList('photo-species-list', data.counts);
+    updateCounts(data.counts);
+
+    const total = Object.values(data.counts || {}).reduce((a,b) => a+b, 0);
+    addLog('photo-log', `Found ${total} creature(s)! 🎉`, 'entry');
+  } catch(err) {
+    document.getElementById('photo-spinner').style.display = 'none';
+    addLog('photo-log', 'Oops! Something went wrong.', 'warn');
+  }
+}
+
+async function handleVideoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  addLog('video-log', `Uploading: ${file.name}...`);
+  const formData = new FormData();
+  formData.append('file', file);
+  try {
+    const res = await fetch('/upload-video', { method: 'POST', body: formData });
+    const data = await res.json();
+    uploadedVideoPath = data.path;
+    document.getElementById('start-video-btn').disabled = false;
+    document.getElementById('progress-label').textContent = `✅ Ready: ${file.name}`;
+    addLog('video-log', `Got it! Click Start Looking!`, 'entry');
+  } catch(e) {
+    addLog('video-log', `Oops! Upload failed.`, 'warn');
+  }
+}
+
+function startVideoProcessing() {
+  if (!uploadedVideoPath) return;
+  if (videoWs) videoWs.close();
+  document.getElementById('video-frame').style.display = 'block';
+  document.getElementById('video-placeholder').style.display = 'none';
+  document.getElementById('video-overlay').style.display = 'block';
+  document.getElementById('video-spinner').style.display = 'block';
+  document.getElementById('start-video-btn').disabled = true;
+  document.getElementById('stop-video-btn').disabled = false;
+
+  videoWs = new WebSocket(`${WS_BASE}/ws/video`);
+  videoWs.onopen = () => {
+    videoWs.send(JSON.stringify({ path: uploadedVideoPath }));
+    addLog('video-log', 'Searching for creatures...', 'entry');
+  };
+  videoWs.onmessage = (e) => {
+    const data = JSON.parse(e.data);
+    if (data.error) { addLog('video-log', `Error: ${data.error}`, 'warn'); return; }
+    if (data.done) {
+      addLog('video-log', '🎉 Done! Check what I found!', 'entry');
+      document.getElementById('video-spinner').style.display = 'none';
+      document.getElementById('video-overlay').textContent = '✅ DONE';
+      document.getElementById('stop-video-btn').disabled = true;
+      document.getElementById('start-video-btn').disabled = false;
+      updateSpeciesList('video-species-list', data.total_counts);
+      return;
+    }
+    if (data.frame) {
+      document.getElementById('video-frame').src = `data:image/jpeg;base64,${data.frame}`;
+      updateProgress(data.progress);
+      updateCounts(data.counts);
+      trackFPS();
+    }
+  };
+  videoWs.onerror = () => addLog('video-log', 'Connection problem!', 'warn');
+  videoWs.onclose = () => document.getElementById('video-spinner').style.display = 'none';
+}
+
+function stopVideoProcessing() {
+  if (videoWs) videoWs.close();
+  document.getElementById('stop-video-btn').disabled = true;
+  document.getElementById('start-video-btn').disabled = false;
+  document.getElementById('video-spinner').style.display = 'none';
+  addLog('video-log', 'Stopped.', 'warn');
+}
+
+async function startWebcam() {
+  try {
+    webcamStream = await navigator.mediaDevices.getUserMedia({ video: { width:640, height:480 } });
+    const video = document.getElementById('webcam-video');
+    video.srcObject = webcamStream;
+    document.getElementById('webcam-frame').style.display = 'block';
+    document.getElementById('webcam-placeholder').style.display = 'none';
+    document.getElementById('webcam-overlay').style.display = 'block';
+    document.getElementById('start-webcam-btn').disabled = true;
+    document.getElementById('stop-webcam-btn').disabled = false;
+    webcamWs = new WebSocket(`${WS_BASE}/ws/webcam`);
+    webcamWs.onopen = () => {
+      addLog('webcam-log', '📷 Camera on! Looking for creatures...', 'entry');
+      webcamInterval = setInterval(captureAndSendFrame, 100);
+    };
+    webcamWs.onmessage = (e) => {
+      const data = JSON.parse(e.data);
+      if (data.frame) {
+        document.getElementById('webcam-frame').src = `data:image/jpeg;base64,${data.frame}`;
+        updateCounts(data.counts, true);
+        trackFPS();
+      }
+    };
+    webcamWs.onerror = () => addLog('webcam-log', 'Camera problem!', 'warn');
+  } catch(e) {
+    addLog('webcam-log', `Can't access camera: ${e.message}`, 'warn');
+  }
+}
+
+function captureAndSendFrame() {
+  const video = document.getElementById('webcam-video');
+  const canvas = document.getElementById('webcam-canvas');
+  if (!video.videoWidth || !webcamWs || webcamWs.readyState !== WebSocket.OPEN) return;
+  canvas.width = 640; canvas.height = 480;
+  canvas.getContext('2d').drawImage(video, 0, 0, 640, 480);
+  canvas.toBlob((blob) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const b64 = reader.result.split(',')[1];
+      if (webcamWs && webcamWs.readyState === WebSocket.OPEN)
+        webcamWs.send(JSON.stringify({ type: 'frame', data: b64 }));
+    };
+    reader.readAsDataURL(blob);
+  }, 'image/jpeg', 0.7);
+}
+
+function stopWebcam() {
+  clearInterval(webcamInterval);
+  if (webcamWs) webcamWs.close();
+  if (webcamStream) webcamStream.getTracks().forEach(t => t.stop());
+  document.getElementById('start-webcam-btn').disabled = false;
+  document.getElementById('stop-webcam-btn').disabled = true;
+  document.getElementById('webcam-overlay').style.display = 'none';
+  document.getElementById('webcam-frame').style.display = 'none';
+  document.getElementById('webcam-placeholder').style.display = 'flex';
+  addLog('webcam-log', 'Camera off.', 'warn');
+  sessionMaxCounts = {};
+}
+
+function updateCounts(counts, isWebcam = false) {
+  const prefix = isWebcam ? 'webcam' : 'video';
+  let total = 0;
+  if (counts) {
+    for (const [k, v] of Object.entries(counts)) total += v;
+    updateSpeciesList(`${prefix}-species-list`, counts);
+    if (isWebcam) {
+      for (const [k, v] of Object.entries(counts)) {
+        sessionMaxCounts[k] = Math.max(sessionMaxCounts[k] || 0, v);
+      }
+      updateSpeciesList('webcam-session-list', sessionMaxCounts);
+    }
+    const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+    if (sorted.length >= 1) {
+      document.getElementById('top1-chip').style.display = 'block';
+      document.getElementById('top1-val').textContent = sorted[0][1];
+      document.getElementById('top1-lbl').textContent = sorted[0][0];
+    }
+    if (sorted.length >= 2) {
+      document.getElementById('top2-chip').style.display = 'block';
+      document.getElementById('top2-val').textContent = sorted[1][1];
+      document.getElementById('top2-lbl').textContent = sorted[1][0];
+    }
+  }
+  document.getElementById('total-detections').textContent = total;
+}
+
+function updateSpeciesList(elementId, counts) {
+  const el = document.getElementById(elementId);
+  if (!counts || Object.keys(counts).length === 0) {
+    el.innerHTML = '<div class="no-detections">Nothing found yet! 🔍</div>';
+    return;
+  }
+  el.innerHTML = Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, count]) => {
+      const cls = name === 'Water Snail' || name === 'water snail' ? 'snail' :
+                  name === 'Dragonfly Nymph' ? '' : 'part';
+      const slug = encodeURIComponent(name);
+      const emojis = {
+        'Dragonfly Nymph': '🦟', 'Water Snail': '🐌', 'water snail': '🐌',
+        'Pond Skater': '🪲', 'Tadpoles': '🐸', 'Mosquito fern': '🌿', 'Moss fern': '🍃'
+      };
+      const emoji = emojis[name] || '🔬';
+      return `<a href="/guide?part=${slug}" target="_blank" style="text-decoration:none;display:block;">
+        <div class="species-item ${cls}" title="Tap to learn about ${name}!">
+          <span class="species-name">${emoji} ${name}</span>
+          <span class="species-count">${count}</span>
+        </div>
+      </a>`;
+    }).join('');
+}
+
+function updateProgress(pct) {
+  document.getElementById('video-progress').style.width = `${pct}%`;
+  document.getElementById('progress-label').textContent = `Looking... ${pct}% done`;
+}
+
+function trackFPS() {
+  fpsTracker.frames++;
+  const now = Date.now();
+  const elapsed = (now - fpsTracker.last) / 1000;
+  if (elapsed >= 1) {
+    document.getElementById('fps-display').textContent = Math.round(fpsTracker.frames / elapsed);
+    fpsTracker.frames = 0; fpsTracker.last = now;
+  }
+}
+
+function addLog(elementId, msg, cls = '') {
+  const log = document.getElementById(elementId);
+  const div = document.createElement('div');
+  if (cls) div.className = cls;
+  div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('video/')) {
+    const input = document.getElementById('video-file-input');
+    const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files;
+    handleVideoUpload({ target: input });
+  }
+});
+
+const photoZone = document.getElementById('photo-upload-zone');
+photoZone.addEventListener('dragover', e => { e.preventDefault(); photoZone.classList.add('drag-over'); });
+photoZone.addEventListener('dragleave', () => photoZone.classList.remove('drag-over'));
+photoZone.addEventListener('drop', e => {
+  e.preventDefault(); photoZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    const input = document.getElementById('photo-file-input');
+    const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files;
+    handlePhotoUpload({ target: input });
+  }
+});
+</script>
+</body>
+</html>

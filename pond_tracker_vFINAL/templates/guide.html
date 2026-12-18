@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creature Guide 🐸 Pond Explorer</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap');
+:root{--pond:#0097a7;--pond-dark:#006064;--pond-light:#b2ebf2;--sky:#e0f7fa;--green:#43a047;--yellow:#fdd835;--text:#1a3a2a;--muted:#4a7c5a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--sky);color:var(--text);min-height:100vh;}
+header{background:linear-gradient(135deg,#006064 0%,#0097a7 60%,#00bcd4 100%);padding:18px 28px;display:flex;align-items:center;gap:14px;}
+.back-link{display:flex;align-items:center;gap:6px;color:white;text-decoration:none;font-size:16px;font-weight:800;padding:8px 16px;border:2px solid rgba(255,255,255,0.4);border-radius:50px;transition:all 0.2s;}
+.back-link:hover{background:var(--yellow);color:var(--pond-dark);border-color:var(--yellow);}
+.header-title{color:white;font-size:24px;font-weight:900;}
+.header-sub{color:rgba(255,255,255,0.8);font-size:14px;font-weight:700;}
+main{max-width:900px;margin:0 auto;padding:28px 24px;}
+.tabs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+.tab{padding:9px 18px;border-radius:50px;border:2px solid var(--pond-light);background:white;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:var(--muted);cursor:pointer;transition:all 0.2s;}
+.tab:hover{border-color:var(--pond);color:var(--pond);}
+.tab.active{background:var(--pond);border-color:var(--pond);color:white;box-shadow:0 3px 0 var(--pond-dark);}
+.panel{display:none;}
+.panel.active{display:flex;flex-direction:column;gap:16px;}
+.svg-wrap{width:100%;background:white;border-radius:20px;border:2px solid var(--pond-light);padding:16px;box-shadow:0 3px 10px rgba(0,150,136,0.1);}
+.svg-wrap svg{display:block;width:100%;}
+.side{width:100%;display:flex;gap:12px;flex-wrap:wrap;}
+.info-box{background:white;border:2px solid var(--pond-light);border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,150,136,0.1);min-height:100px;display:flex;flex-direction:column;justify-content:center;flex:1;min-width:200px;}
+.info-title{font-size:22px;font-weight:900;color:var(--pond-dark);margin-bottom:6px;}
+.info-desc{font-size:16px;font-weight:700;color:var(--muted);line-height:1.5;}
+.info-hint{font-size:14px;color:#80cbc4;margin-top:10px;font-weight:700;}
+.fun-fact{background:#fff9c4;border:2px solid #fdd835;border-radius:16px;padding:14px 16px;flex:1;min-width:200px;}
+.fun-fact-title{font-size:14px;font-weight:900;color:#f57f17;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.fun-fact-text{font-size:15px;font-weight:700;color:#e65100;line-height:1.5;}
+.creature-part{cursor:pointer;transition:opacity 0.15s;}
+.creature-part:hover{opacity:0.72;}
+.creature-part.active-part{filter:drop-shadow(0 0 7px #fdd835);}
+.hint-text{font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;fill:#80cbc4;}
+</style>
+</head>
+<body>
+<header>
+  <a href="/" class="back-link">&#8592; Back</a>
+  <div>
+    <div class="header-title">🔬 Creature Guide</div>
+    <div class="header-sub">Tap a body part to learn about it!</div>
+  </div>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab active" onclick="show('nymph')">🦟 Dragonfly Nymph</button>
+    <button class="tab" onclick="show('snail')">🐌 Water Snail</button>
+    <button class="tab" onclick="show('skater')">🪲 Pond Skater</button>
+    <button class="tab" onclick="show('tadpole')">🐸 Tadpole</button>
+    <button class="tab" onclick="show('mosquitofern')">🌿 Mosquito Fern</button>
+    <button class="tab" onclick="show('mossfern')">🍃 Moss Fern</button>
+  </div>
+
+  <!-- DRAGONFLY NYMPH -->
+  <div class="panel active" id="p-nymph">
+    <div class="svg-wrap">
+      <svg width="100%" viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(250,185) scale(1.6) translate(-150,-143)">
+        <g class="creature-part" onclick="setInfo('nymph','body')" id="nymph-body">
+          <ellipse cx="150" cy="145" rx="28" ry="55" fill="#5d4037" stroke="#3e2723" stroke-width="1.5"/>
+          <ellipse cx="150" cy="118" rx="22" ry="22" fill="#6d4c41" stroke="#3e2723" stroke-width="1.5"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('nymph','wingpads')" id="nymph-wingpads">
+          <ellipse cx="125" cy="125" rx="14" ry="20" fill="#78909c" stroke="#455a64" stroke-width="1.5" transform="rotate(-20,125,125)"/>
+          <ellipse cx="175" cy="125" rx="14" ry="20" fill="#78909c" stroke="#455a64" stroke-width="1.5" transform="rotate(20,175,125)"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('nymph','eyes')" id="nymph-eyes">
+          <circle cx="138" cy="106" r="10" fill="#1565c0" stroke="#0d47a1" stroke-width="1.5"/>
+          <circle cx="162" cy="106" r="10" fill="#1565c0" stroke="#0d47a1" stroke-width="1.5"/>
+          <circle cx="136" cy="104" r="3" fill="white"/>
+          <circle cx="160" cy="104" r="3" fill="white"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('nymph','jaw')" id="nymph-jaw">
+          <rect x="138" y="124" width="24" height="10" rx="4" fill="#bf360c" stroke="#b71c1c" stroke-width="1.5"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('nymph','feelers')" id="nymph-feelers">
+          <line x1="138" y1="98" x2="120" y2="82" stroke="#4e342e" stroke-width="2" stroke-linecap="round"/>
+          <line x1="162" y1="98" x2="180" y2="82" stroke="#4e342e" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="120" cy="82" r="3" fill="#4e342e"/>
+          <circle cx="180" cy="82" r="3" fill="#4e342e"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('nymph','legs')" id="nymph-legs">
+          <line x1="128" y1="128" x2="98" y2="118" stroke="#4e342e" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="126" y1="138" x2="94" y2="138" stroke="#4e342e" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="128" y1="148" x2="98" y2="158" stroke="#4e342e" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="172" y1="128" x2="202" y2="118" stroke="#4e342e" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="174" y1="138" x2="206" y2="138" stroke="#4e342e" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="172" y1="148" x2="202" y2="158" stroke="#4e342e" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('nymph','tail')" id="nymph-tail">
+          <line x1="145" y1="198" x2="138" y2="222" stroke="#4e342e" stroke-width="2" stroke-linecap="round"/>
+          <line x1="150" y1="200" x2="150" y2="226" stroke="#4e342e" stroke-width="2" stroke-linecap="round"/>
+          <line x1="155" y1="198" x2="162" y2="222" stroke="#4e342e" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="138" cy="224" r="3" fill="#4e342e"/>
+          <circle cx="150" cy="228" r="3" fill="#4e342e"/>
+          <circle cx="162" cy="224" r="3" fill="#4e342e"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('nymph','spikes')" id="nymph-spikes">
+          <line x1="123" y1="158" x2="108" y2="163" stroke="#795548" stroke-width="1.5"/>
+          <line x1="123" y1="168" x2="107" y2="174" stroke="#795548" stroke-width="1.5"/>
+          <line x1="123" y1="178" x2="108" y2="185" stroke="#795548" stroke-width="1.5"/>
+          <line x1="177" y1="158" x2="192" y2="163" stroke="#795548" stroke-width="1.5"/>
+          <line x1="177" y1="168" x2="193" y2="174" stroke="#795548" stroke-width="1.5"/>
+          <line x1="177" y1="178" x2="192" y2="185" stroke="#795548" stroke-width="1.5"/>
+        </g>
+        </g>
+        <text x="250" y="358" text-anchor="middle" class="hint-text">Tap any part to learn!</text>
+      </svg>
+    </div>
+    <div class="side">
+      <div class="info-box" id="info-nymph">
+        <div class="info-title" id="info-nymph-title">👆 Tap a part!</div>
+        <div class="info-desc" id="info-nymph-desc">Touch any part of the dragonfly nymph on the left.</div>
+        <div class="info-hint">🦟 Lives underwater before becoming a dragonfly!</div>
+      </div>
+      <div class="fun-fact">
+        <div class="fun-fact-title">⚡ Cool Fact</div>
+        <div class="fun-fact-text">A dragonfly nymph can live underwater for up to 3 years before turning into a dragonfly!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WATER SNAIL -->
+  <div class="panel" id="p-snail">
+    <div class="svg-wrap">
+      <svg width="100%" viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(250,185) scale(1.6) translate(-150,-143)">
+        <g class="creature-part" onclick="setInfo('snail','shell')" id="snail-shell">
+          <ellipse cx="165" cy="128" rx="65" ry="55" fill="#8d6e63" stroke="#5d4037" stroke-width="2"/>
+          <ellipse cx="165" cy="128" rx="48" ry="40" fill="#a1887f" stroke="#5d4037" stroke-width="1.5"/>
+          <ellipse cx="165" cy="128" rx="30" ry="24" fill="#bcaaa4" stroke="#5d4037" stroke-width="1"/>
+          <ellipse cx="165" cy="128" rx="14" ry="11" fill="#d7ccc8" stroke="#5d4037" stroke-width="1"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('snail','foot')" id="snail-foot">
+          <ellipse cx="125" cy="183" rx="55" ry="18" fill="#c8a882" stroke="#795548" stroke-width="1.5"/>
+          <ellipse cx="95" cy="173" rx="30" ry="20" fill="#d4b896" stroke="#795548" stroke-width="1.5"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('snail','tentacles')" id="snail-tentacles">
+          <line x1="85" y1="161" x2="67" y2="133" stroke="#a0845c" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="100" y1="158" x2="85" y2="128" stroke="#a0845c" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="67" cy="131" r="5" fill="#4e342e"/>
+          <circle cx="85" cy="126" r="4" fill="#4e342e"/>
+          <circle cx="65" cy="129" r="2" fill="white"/>
+          <circle cx="83" cy="124" r="1.5" fill="white"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('snail','radula')" id="snail-radula">
+          <ellipse cx="77" cy="173" rx="10" ry="6" fill="#bf360c" stroke="#b71c1c" stroke-width="1"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('snail','operculum')" id="snail-operculum">
+          <ellipse cx="103" cy="181" rx="12" ry="10" fill="#6d4c41" stroke="#3e2723" stroke-width="1.5"/>
+        </g>
+        </g>
+        <text x="250" y="358" text-anchor="middle" class="hint-text">Tap any part to learn!</text>
+      </svg>
+    </div>
+    <div class="side">
+      <div class="info-box" id="info-snail">
+        <div class="info-title" id="info-snail-title">👆 Tap a part!</div>
+        <div class="info-desc" id="info-snail-desc">Touch any part of the water snail on the left.</div>
+        <div class="info-hint">🐌 Carries its home everywhere it goes!</div>
+      </div>
+      <div class="fun-fact">
+        <div class="fun-fact-title">⚡ Cool Fact</div>
+        <div class="fun-fact-text">A snail's tongue (radula) has over 10,000 tiny teeth — more than a shark!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POND SKATER -->
+  <div class="panel" id="p-skater">
+    <div class="svg-wrap">
+      <svg width="100%" viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(250,185) scale(1.6) translate(-150,-143)">
+        <ellipse cx="150" cy="192" rx="120" ry="12" fill="#b2ebf2" stroke="#80deea" stroke-width="1"/>
+        <g class="creature-part" onclick="setInfo('skater','body')" id="skater-body">
+          <ellipse cx="150" cy="163" rx="12" ry="32" fill="#212121" stroke="#000" stroke-width="1.5"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('skater','eyes')" id="skater-eyes">
+          <circle cx="144" cy="136" r="5" fill="#f44336" stroke="#b71c1c" stroke-width="1"/>
+          <circle cx="156" cy="136" r="5" fill="#f44336" stroke="#b71c1c" stroke-width="1"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('skater','legs')" id="skater-legs">
+          <line x1="139" y1="163" x2="78" y2="186" stroke="#212121" stroke-width="2" stroke-linecap="round"/>
+          <line x1="161" y1="163" x2="222" y2="186" stroke="#212121" stroke-width="2" stroke-linecap="round"/>
+          <line x1="140" y1="153" x2="90" y2="143" stroke="#212121" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="160" y1="153" x2="210" y2="143" stroke="#212121" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="140" y1="173" x2="95" y2="190" stroke="#212121" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="160" y1="173" x2="205" y2="190" stroke="#212121" stroke-width="1.5" stroke-linecap="round"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('skater','antennae')" id="skater-antennae">
+          <line x1="145" y1="132" x2="128" y2="110" stroke="#424242" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="155" y1="132" x2="172" y2="110" stroke="#424242" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="128" cy="110" r="2.5" fill="#424242"/>
+          <circle cx="172" cy="110" r="2.5" fill="#424242"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('skater','rostrum')" id="skater-rostrum">
+          <line x1="150" y1="142" x2="150" y2="156" stroke="#bf360c" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="150" cy="156" r="3" fill="#bf360c"/>
+        </g>
+        </g>
+        <text x="250" y="358" text-anchor="middle" class="hint-text">Tap any part to learn!</text>
+      </svg>
+    </div>
+    <div class="side">
+      <div class="info-box" id="info-skater">
+        <div class="info-title" id="info-skater-title">👆 Tap a part!</div>
+        <div class="info-desc" id="info-skater-desc">Touch any part of the pond skater on the left.</div>
+        <div class="info-hint">🪲 Walks on top of the water!</div>
+      </div>
+      <div class="fun-fact">
+        <div class="fun-fact-title">⚡ Cool Fact</div>
+        <div class="fun-fact-text">Pond skaters can move at 1.5 metres per second — that's like a human running at 300 km/h for their size!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TADPOLE -->
+  <div class="panel" id="p-tadpole">
+    <div class="svg-wrap">
+      <svg width="100%" viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(250,185) scale(1.6) translate(-150,-143)">
+        <g class="creature-part" onclick="setInfo('tadpole','tail')" id="tadpole-tail">
+          <path d="M178,143 Q220,128 252,98 Q262,88 257,83 Q242,98 227,110 Q202,126 180,138" fill="#4caf50" stroke="#2e7d32" stroke-width="1.5"/>
+          <path d="M178,143 Q220,158 252,188 Q262,198 257,203 Q242,188 227,176 Q202,160 180,148" fill="#4caf50" stroke="#2e7d32" stroke-width="1.5"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('tadpole','body')" id="tadpole-body">
+          <ellipse cx="138" cy="143" rx="45" ry="38" fill="#388e3c" stroke="#1b5e20" stroke-width="2"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('tadpole','eyes')" id="tadpole-eyes">
+          <circle cx="113" cy="130" r="10" fill="#fdd835" stroke="#f9a825" stroke-width="1.5"/>
+          <circle cx="113" cy="130" r="5" fill="#212121"/>
+          <circle cx="111" cy="128" r="2" fill="white"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('tadpole','gills')" id="tadpole-gills">
+          <line x1="148" y1="133" x2="155" y2="118" stroke="#ef5350" stroke-width="2" stroke-linecap="round"/>
+          <line x1="155" y1="131" x2="163" y2="116" stroke="#ef5350" stroke-width="2" stroke-linecap="round"/>
+          <line x1="162" y1="133" x2="168" y2="118" stroke="#ef5350" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('tadpole','mouth')" id="tadpole-mouth">
+          <path d="M101,143 Q107,148 113,143" fill="none" stroke="#1b5e20" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        </g>
+        <text x="250" y="358" text-anchor="middle" class="hint-text">Tap any part to learn!</text>
+      </svg>
+    </div>
+    <div class="side">
+      <div class="info-box" id="info-tadpole">
+        <div class="info-title" id="info-tadpole-title">👆 Tap a part!</div>
+        <div class="info-desc" id="info-tadpole-desc">Touch any part of the tadpole on the left.</div>
+        <div class="info-hint">🐸 Will turn into a frog one day!</div>
+      </div>
+      <div class="fun-fact">
+        <div class="fun-fact-title">⚡ Cool Fact</div>
+        <div class="fun-fact-text">Tadpoles start eating algae but switch to eating insects once they become frogs!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOSQUITO FERN -->
+  <div class="panel" id="p-mosquitofern">
+    <div class="svg-wrap">
+      <svg width="100%" viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(250,185) scale(1.6) translate(-150,-143)">
+        <g class="creature-part" onclick="setInfo('mfern','whole')" id="mfern-whole">
+          <ellipse cx="80" cy="140" rx="22" ry="15" fill="#558b2f" stroke="#33691e" stroke-width="1.5"/>
+          <ellipse cx="110" cy="125" rx="18" ry="12" fill="#689f38" stroke="#33691e" stroke-width="1.5"/>
+          <ellipse cx="140" cy="135" rx="25" ry="16" fill="#558b2f" stroke="#33691e" stroke-width="1.5"/>
+          <ellipse cx="170" cy="122" rx="20" ry="13" fill="#7cb342" stroke="#33691e" stroke-width="1.5"/>
+          <ellipse cx="200" cy="132" rx="22" ry="14" fill="#558b2f" stroke="#33691e" stroke-width="1.5"/>
+          <ellipse cx="95" cy="152" rx="20" ry="13" fill="#689f38" stroke="#33691e" stroke-width="1.5"/>
+          <ellipse cx="125" cy="148" rx="18" ry="12" fill="#7cb342" stroke="#33691e" stroke-width="1.5"/>
+          <ellipse cx="155" cy="145" rx="22" ry="14" fill="#558b2f" stroke="#33691e" stroke-width="1.5"/>
+          <ellipse cx="185" cy="148" rx="19" ry="12" fill="#689f38" stroke="#33691e" stroke-width="1.5"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('mfern','leaves')" id="mfern-leaves">
+          <ellipse cx="90" cy="118" rx="12" ry="8" fill="#aed581" stroke="#689f38" stroke-width="1"/>
+          <ellipse cx="155" cy="112" rx="11" ry="7" fill="#aed581" stroke="#689f38" stroke-width="1"/>
+          <ellipse cx="210" cy="118" rx="13" ry="8" fill="#aed581" stroke="#689f38" stroke-width="1"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('mfern','roots')" id="mfern-roots">
+          <line x1="100" y1="160" x2="95" y2="185" stroke="#795548" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="140" y1="162" x2="138" y2="190" stroke="#795548" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="170" y1="160" x2="172" y2="188" stroke="#795548" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="95" y1="185" x2="88" y2="196" stroke="#795548" stroke-width="1" stroke-linecap="round"/>
+          <line x1="95" y1="185" x2="102" y2="197" stroke="#795548" stroke-width="1" stroke-linecap="round"/>
+          <line x1="138" y1="190" x2="132" y2="200" stroke="#795548" stroke-width="1" stroke-linecap="round"/>
+          <line x1="138" y1="190" x2="145" y2="200" stroke="#795548" stroke-width="1" stroke-linecap="round"/>
+        </g>
+        </g>
+        <text x="250" y="358" text-anchor="middle" class="hint-text">Tap any part to learn!</text>
+      </svg>
+    </div>
+    <div class="side">
+      <div class="info-box" id="info-mfern">
+        <div class="info-title" id="info-mfern-title">👆 Tap a part!</div>
+        <div class="info-desc" id="info-mfern-desc">Touch any part of the mosquito fern on the left.</div>
+        <div class="info-hint">🌿 Floats on top of the pond water!</div>
+      </div>
+      <div class="fun-fact">
+        <div class="fun-fact-title">⚡ Cool Fact</div>
+        <div class="fun-fact-text">Mosquito ferns can turn bright red in cold weather or strong sunlight!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOSS FERN -->
+  <div class="panel" id="p-mossfern">
+    <div class="svg-wrap">
+      <svg width="100%" viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(250,185) scale(1.6) translate(-150,-143)">
+        <g class="creature-part" onclick="setInfo('mossfern','whole')" id="mossfern-whole">
+          <ellipse cx="150" cy="155" rx="90" ry="35" fill="#388e3c" stroke="#1b5e20" stroke-width="2"/>
+          <ellipse cx="120" cy="145" rx="25" ry="18" fill="#43a047" stroke="#1b5e20" stroke-width="1.5"/>
+          <ellipse cx="155" cy="138" rx="28" ry="20" fill="#2e7d32" stroke="#1b5e20" stroke-width="1.5"/>
+          <ellipse cx="185" cy="145" rx="24" ry="17" fill="#43a047" stroke="#1b5e20" stroke-width="1.5"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('mossfern','fronds')" id="mossfern-fronds">
+          <ellipse cx="110" cy="128" rx="14" ry="9" fill="#a5d6a7" stroke="#43a047" stroke-width="1"/>
+          <ellipse cx="150" cy="120" rx="16" ry="10" fill="#a5d6a7" stroke="#43a047" stroke-width="1"/>
+          <ellipse cx="188" cy="128" rx="14" ry="9" fill="#a5d6a7" stroke="#43a047" stroke-width="1"/>
+          <ellipse cx="130" cy="112" rx="10" ry="7" fill="#c8e6c9" stroke="#43a047" stroke-width="1"/>
+          <ellipse cx="170" cy="112" rx="10" ry="7" fill="#c8e6c9" stroke="#43a047" stroke-width="1"/>
+        </g>
+        <g class="creature-part" onclick="setInfo('mossfern','rhizoids')" id="mossfern-rhizoids">
+          <line x1="120" y1="188" x2="115" y2="210" stroke="#5d4037" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="150" y1="190" x2="150" y2="213" stroke="#5d4037" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="180" y1="188" x2="185" y2="210" stroke="#5d4037" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="115" y1="210" x2="108" y2="220" stroke="#5d4037" stroke-width="1" stroke-linecap="round"/>
+          <line x1="115" y1="210" x2="122" y2="221" stroke="#5d4037" stroke-width="1" stroke-linecap="round"/>
+          <line x1="150" y1="213" x2="144" y2="222" stroke="#5d4037" stroke-width="1" stroke-linecap="round"/>
+          <line x1="150" y1="213" x2="157" y2="222" stroke="#5d4037" stroke-width="1" stroke-linecap="round"/>
+        </g>
+        </g>
+        <text x="250" y="358" text-anchor="middle" class="hint-text">Tap any part to learn!</text>
+      </svg>
+    </div>
+    <div class="side">
+      <div class="info-box" id="info-mossfern">
+        <div class="info-title" id="info-mossfern-title">👆 Tap a part!</div>
+        <div class="info-desc" id="info-mossfern-desc">Touch any part of the moss fern on the left.</div>
+        <div class="info-hint">🍃 Grows at the edge of ponds!</div>
+      </div>
+      <div class="fun-fact">
+        <div class="fun-fact-title">⚡ Cool Fact</div>
+        <div class="fun-fact-text">Moss ferns stay green even when they are partly underwater — they never stop making food from sunlight!</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const info = {
+  nymph:{
+    eyes:    ['👀 Big Eyes','Sees almost everywhere — great for spotting food!'],
+    feelers: ['📡 Feelers','Picks up tiny water movements nearby — like a radar!'],
+    jaw:     ['😮 Snapping Jaw','Shoots out super fast to grab prey — like a catapult!'],
+    wingpads:['🌱 Wing Pads','Baby wings growing inside! One day they will be real wings.'],
+    legs:    ['🦵 6 Legs','Used for gripping rocks and grabbing food underwater.'],
+    spikes:  ['🔱 Side Spikes','Sharp spines to protect it from being eaten.'],
+    tail:    ['🔱 Tail Spikes','Three spike-like tails used for steering and breathing!'],
+    body:    ['🟫 Body','Keeps all the organs safe inside. Strong and tough!'],
+  },
+  snail:{
+    shell:     ['🏠 Shell','Its home! Made of calcium — keeps the snail safe inside.'],
+    foot:      ['🦶 Foot','A slimy muscle that slides along surfaces to move around.'],
+    tentacles: ['👁️ Tentacles','Long ones have eyes on top. Short ones smell things!'],
+    radula:    ['👅 Mouth','Has thousands of tiny teeth to scrape algae off rocks!'],
+    operculum: ['🚪 Trap Door','A little door that closes the shell when danger comes.'],
+  },
+  skater:{
+    body:    ['🖤 Body','Long and light so it can balance on the water surface.'],
+    eyes:    ['🔴 Eyes','Big eyes to spot insects that fall onto the water.'],
+    legs:    ['🕷️ Long Legs','Spread wide to share its weight — stops it from sinking!'],
+    antennae:['📡 Antennae','Feels vibrations in water to find struggling prey.'],
+    rostrum: ['💉 Beak','Stabs into prey and sucks out the juice like a straw!'],
+  },
+  tadpole:{
+    body:  ['🟢 Body','Round and plump — packed with energy to grow into a frog!'],
+    eyes:  ['🟡 Eyes','Big yellow eyes to spot food and stay away from danger.'],
+    gills: ['🫁 Gills','Breathes underwater — just like a fish does!'],
+    mouth: ['👄 Mouth','Scrapes algae off rocks for food. A tiny vegetarian!'],
+    tail:  ['🌊 Tail','Swims by wiggling its tail. It disappears when it grows up!'],
+  },
+  mfern:{
+    whole:  ['🌿 Whole Plant','Floats on the pond surface in a big green mat!'],
+    leaves: ['🍃 Leaves','Tiny leaves that catch sunlight to make food.'],
+    roots:  ['🌱 Roots','Hang below the water to absorb food from the pond.'],
+  },
+  mossfern:{
+    whole:    ['🍃 Whole Plant','A soft green cushion growing at the pond edge.'],
+    fronds:   ['🌿 Fronds','Feathery leaf-like parts that catch sunlight all day.'],
+    rhizoids: ['🌱 Rhizoids','Root-like parts that grip onto rocks to stay in place.'],
+  }
+};
+
+function setInfo(creature, part) {
+  const el = document.getElementById('info-' + creature);
+  const d = info[creature] && info[creature][part];
+  if (!d) return;
+  document.getElementById('info-' + creature + '-title').textContent = d[0];
+  document.getElementById('info-' + creature + '-desc').textContent = d[1];
+  document.querySelectorAll('#p-' + (creature==='mfern'?'mosquitofern':creature==='mossfern'?'mossfern':creature) + ' .creature-part').forEach(p => p.classList.remove('active-part'));
+  const target = document.getElementById(creature + '-' + part);
+  if (target) target.classList.add('active-part');
+}
+
+const tabIds = ['nymph','snail','skater','tadpole','mosquitofern','mossfern'];
+
+function show(id) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', tabIds[i]===id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const part = params.get('part');
+  const creatureMap = {
+    'Dragonfly Nymph':'nymph','Water Snail':'snail','water snail':'snail',
+    'Pond Skater':'skater','Tadpoles':'tadpole',
+    'Mosquito fern':'mosquitofern','Moss fern':'mossfern'
+  };
+  if (part && creatureMap[part]) show(creatureMap[part]);
+});
+</script>
+</body>
+</html>
